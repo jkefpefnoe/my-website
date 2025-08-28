@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Mastermind - Revision Board Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 3fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .avatar.cosmetic {
+            border: 3px solid #f39c12;
+            box-shadow: 0 0 10px rgba(243, 156, 18, 0.7);
+        }
+        
+        .tagline {
+            color: white;
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 10px;
+            aspect-ratio: 1/1;
+            background: #2c3e50;
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+        }
+        
+        .cell {
+            background: #ecf0f1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .cell:hover {
+            transform: scale(1.05);
+        }
+        
+        .cell.start {
+            background: #2ecc71;
+        }
+        
+        .cell.end {
+            background: #e74c3c;
+        }
+        
+        .cell.quiz {
+            background: #f39c12;
+        }
+        
+        .cell.fill-blank {
+            background: #3498db;
+        }
+        
+        .cell.past-paper {
+            background: #9b59b6;
+        }
+        
+        .cell.race {
+            background: #ff9ff3;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .player {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 10;
+            transition: all 0.5s ease;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .player-1 {
+            background: #e74c3c;
+        }
+        
+        .player-2 {
+            background: #3498db;
+        }
+        
+        .player-3 {
+            background: #2ecc71;
+        }
+        
+        .player-4 {
+            background: #f39c12;
+        }
+        
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: #e74c3c;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .current-player {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .player-turn {
+            font-weight: bold;
+            color: #3498db;
+            font-size: 1.2rem;
+            margin-top: 5px;
+        }
+        
+        .streak {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .streak-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        
+        .friends-streak {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .friend {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .friend:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .friend-name {
+            font-weight: 500;
+        }
+        
+        .friend-streak {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .leaderboard {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            align-items: center;
+        }
+        
+        .leaderboard-rank {
+            font-weight: bold;
+            color: #2c3e50;
+            width: 30px;
+        }
+        
+        .leaderboard-name {
+            flex-grow: 1;
+            margin-left: 10px;
+        }
+        
+        .leaderboard-score {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .leaderboard-trophy {
+            color: #f39c12;
+            margin-left: 10px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .fill-blank-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .fill-blank-question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .blank-input {
+            padding: 10px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            font-size: 1rem;
+            width: 200px;
+            text-align: center;
+            margin: 0 5px;
+        }
+        
+        .quiz-option {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            background: #e0e0e0;
+        }
+        
+        .quiz-option.selected {
+            background: #3498db;
+            color: white;
+        }
+        
+        .ai-explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            font-style: italic;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .notification.success {
+            border-left: 5px solid #2ecc71;
+        }
+        
+        .notification.error {
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .notification.info {
+            border-left: 5px solid #3498db;
+        }
+        
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .login-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .avatar-selection {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        
+        .avatar-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 2px solid transparent;
+        }
+        
+        .avatar-option.selected {
+            border-color: #2c3e50;
+            transform: scale(1.1);
+        }
+        
+        .game-mode-selection {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .game-mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .game-mode-btn.selected {
+            background: #3498db;
+            color: white;
+        }
+        
+        .difficulty-selection, .subject-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+        
+        .difficulty-btn, .subject-btn {
+            padding: 8px 15px;
+            border: 2px solid #3498db;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-btn.selected, .subject-btn.selected {
+            background: #3498db;
+            color: white;
+        }
+        
+        .race-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .race-question {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .race-answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .race-answer {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .race-answer:hover {
+            background: #e0e0e0;
+        }
+        
+        .race-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0;
+        }
+        
+        .winner-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            color: white;
+            text-align: center;
+        }
+        
+        .winner-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            color: #333;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .winner-title {
+            font-size: 2.5rem;
+            color: #f39c12;
+            margin-bottom: 20px;
+        }
+        
+        .winner-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .skip-btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .shop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .shop-item {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .shop-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shop-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .shop-item-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .shop-item-price {
+            font-weight: bold;
+            color: #f39c12;
+            margin-top: 10px;
+        }
+        
+        .custom-flashcards-container {
+            margin: 20px 0;
+        }
+        
+        .flashcard-item {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .flashcard-item:hover {
+            background: #e0e0e0;
+        }
+        
+        .flashcard-question {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .flashcard-answer {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: #3498db;
+            color: white;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-board {
+                aspect-ratio: unset;
+                height: 400px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-mode-selection {
+                flex-direction: column;
+            }
+            
+            .difficulty-selection, .subject-selection {
+                flex-direction: column;
+            }
+            
+            .shop-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="login-screen">
+        <div class="login-box">
+            <h2 class="login-title">GCSE Mastermind</h2>
+            <p>Login to start playing</p>
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            
+            <p>Select game mode:</p>
+            <div class="game-mode-selection">
+                <button class="game-mode-btn selected" data-mode="single">Single Player</button>
+                <button class="game-mode-btn" data-mode="multi">Multiplayer</button>
+            </div>
+            
+            <p>Select difficulty:</p>
+            <div class="difficulty-selection">
+                <button class="difficulty-btn selected" data-difficulty="easy">Easy</button>
+                <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+                <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+            </div>
+            
+            <p>Select subject:</p>
+            <div class="subject-selection">
+                <button class="subject-btn selected" data-subject="math">Math</button>
+                <button class="subject-btn" data-subject="science">Science</button>
+                <button class="subject-btn" data-subject="english">English</button>
+                <button class="subject-btn" data-subject="history">History</button>
+            </div>
+            
+            <p>Select your avatar:</p>
+            <div class="avatar-selection">
+                <div class="avatar-option selected" style="background: #e74c3c;" data-avatar="1">P1</div>
+                <div class="avatar-option" style="background: #3498db;" data-avatar="2">P2</div>
+                <div class="avatar-option" style="background: #2ecc71;" data-avatar="3">P3</div>
+                <div class="avatar-option" style="background: #f39c12;" data-avatar="4">P4</div>
+            </div>
+            
+            <button class="btn btn-success" id="login-btn" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Login & Play
+            </button>
+        </div>
+    </div>
+    
+    <div class="header">
+        <div class="logo">GCSE Mastermind</div>
+        <div class="user-info">
+            <div class="avatar" id="user-avatar">P1</div>
+            <div class="user-details">
+                <div id="username-display">Player 1</div>
+                <div>Trophies: <span id="trophy-count">5</span> <i class="fas fa-trophy"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tagline">Level up your revision with our gamified board game!</div>
+    
+    <div class="container">
+        <div class="panel player-info">
+            <div class="timer">
+                <i class="fas fa-clock"></i> <span id="time-display">05:00</span>
+            </div>
+            
+            <div class="current-player">
+                <div>Current Player:</div>
+                <div class="player-turn" id="current-player">Player 1</div>
+            </div>
+            
+            <div class="streak">
+                <i class="fas fa-fire"></i>
+                <span>Current Streak:</span>
+                <span class="streak-count">5</span>
+            </div>
+            
+            <div class="friends-streak">
+                <h3><i class="fas fa-users"></i> Friends Streaks</h3>
+                <div class="friend">
+                    <span class="friend-name">Sarah</span>
+                    <span class="friend-streak">8</span>
+                </div>
+                <div class="friend">
+                    <span class="friend-name">Tom</span>
+                    <span class="friend-streak">6</span>
+                </div>
+                <div class="friend">
+                    <span class="friend-name">James</span>
+                    <span class="friend-streak">4</span>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tab active" data-tab="create">Create</div>
+                <div class="tab" data-tab="shop">Shop</div>
+                <div class="tab" data-tab="flashcards">My Flashcards</div>
+            </div>
+            
+            <div class="tab-content active" id="create-tab">
+                <button class="btn btn-primary" style="margin-top: 20px; width: 100%;">
+                    <i class="fas fa-plus"></i> Create Questions
+                </button>
+                
+                <button class="btn btn-primary" style="margin-top: 10px; width: 100%;">
+                    <i class="fas fa-friend"></i> Add Friends
+                </button>
+            </div>
+            
+            <div class="tab-content" id="shop-tab">
+                <h3><i class="fas fa-store"></i> Trophy Shop</h3>
+                <p>Use your trophies to buy cosmetics!</p>
+                
+                <div class="shop-container">
+                    <div class="shop-item" data-item="gold-border" data-price="5">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <div class="shop-item-title">Gold Avatar Border</div>
+                        <div class="shop-item-price">5 Trophies</div>
+                    </div>
+                    
+                    <div class="shop-item" data-item="animated-dice" data-price="10">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-dice"></i>
+                        </div>
+                        <div class="shop-item-title">Animated Dice</div>
+                        <div class="shop-item-price">10 Trophies</div>
+                    </div>
+                    
+                    <div class="shop-item" data-item="special-theme" data-price="15">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-paint-brush"></i>
+                        </div>
+                        <div class="shop-item-title">Special Theme</div>
+                        <div class="shop-item-price">15 Trophies</div>
+                    </div>
+                    
+                    <div class="shop-item" data-item="exclusive-icon" data-price="20">
+                        <div class="shop-item-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="shop-item-title">Exclusive Icon</div>
+                        <div class="shop-item-price">20 Trophies</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="flashcards-tab">
+                <h3><i class="fas fa-cards"></i> My Flashcards</h3>
+                <p>Create and review your own flashcards!</p>
+                
+                <div class="form-group">
+                    <label for="flashcard-question">Question</label>
+                    <textarea id="flashcard-question" placeholder="Enter question"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="flashcard-answer">Answer</label>
+                    <textarea id="flashcard-answer" placeholder="Enter answer"></textarea>
+                </div>
+                
+                <button class="btn btn-success" id="add-flashcard-btn" style="width: 100%;">
+                    <i class="fas fa-plus"></i> Add Flashcard
+                </button>
+                
+                <div class="custom-flashcards-container" id="custom-flashcards">
+                    <!-- Flashcards will be added here -->
+                </div>
+                
+                <button class="btn btn-primary" id="test-flashcards-btn" style="width: 100%; margin-top: 15px;">
+                    <i class="fas fa-play"></i> Test Yourself
+                </button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="game-board">
+                <div class="cell start"><i class="fas fa-flag"></i></div>
+                <div class="cell fill-blank"><i class="fas fa-pen"></i></div>
+                <div class="cell race"><i class="fas fa-running"></i></div>
+                <div class="cell quiz"><i class="fas fa-question"></i></div>
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                <div class="cell past-paper"><i class="fas fa-file-alt"></i></div>
+                <div class="cell race"><i class="fas fa-running"></i></div>
+                <div class="cell fill-blank"><i class="fas fa-pen"></i></div>
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                
+                <div class="cell quiz"><i class="fas fa-question"></i></div>
+                <div class="cell race"><i class="fas fa-running"></i></div>
+                <div class="cell past-paper"><i class="fas fa-file-alt"></i></div>
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                <div class="cell fill-blank"><i class="fas fa-pen"></i></div>
+                
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                <div class="cell quiz"><i class="fas fa-question"></i></div>
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                <div class="cell past-paper"><i class="fas fa-file-alt"></i></div>
+                <div class="cell race"><i class="fas fa-running"></i></div>
+                
+                <div class="cell fill-blank"><i class="fas fa-pen"></i></div>
+                <div class="cell"><i class="fas fa-dice"></i></div>
+                <div class="cell quiz"><i class="fas fa-question"></i></div>
+                <div class="cell race"><i class="fas fa-running"></i></div>
+                <div class="cell end"><i class="fas fa-trophy"></i></div>
+                
+                <!-- Players will be positioned here by JavaScript -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" id="roll-btn" disabled>
+                    <i class="fas fa-dice"></i> Roll Dice
+                </button>
+                <div class="skip-btn-container">
+                    <button class="btn btn-warning" id="skip-btn">
+                        <i class="fas fa-forward"></i> Skip Turn (1 left)
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel leaderboard">
+            <h3><i class="fas fa-trophy"></i> Leaderboard</h3>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">1</span>
+                <span class="leaderboard-name">Emma</span>
+                <span class="leaderboard-score">2450</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 12</span>
+            </div>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">2</span>
+                <span class="leaderboard-name">Noah</span>
+                <span class="leaderboard-score">2100</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 10</span>
+            </div>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">3</span>
+                <span class="leaderboard-name">Liam</span>
+                <span class="leaderboard-score">1950</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 8</span>
+            </div>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">4</span>
+                <span class="leaderboard-name">Olivia</span>
+                <span class="leaderboard-score">1800</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 7</span>
+            </div>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">5</span>
+                <span class="leaderboard-name">William</span>
+                <span class="leaderboard-score">1650</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 6</span>
+            </div>
+            
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank">6</span>
+                <span class="leaderboard-name">You</span>
+                <span class="leaderboard-score">1500</span>
+                <span class="leaderboard-trophy"><i class="fas fa-trophy"></i> 5</span>
+            </div>
+            
+            <button class="btn btn-primary" style="margin-top: 15px;">
+                <i class="fas fa-share-alt"></i> Challenge Friends
+            </button>
+        </div>
+    </div>
+    
+    <!-- Fill in the Blank Modal -->
+    <div class="modal" id="fillblank-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Fill in the Blank Challenge</h2>
+            
+            <div class="fill-blank-container">
+                <div class="fill-blank-question" id="fill-blank-question">
+                    The formula for calculating force is ________ = mass × acceleration.
+                </div>
+                
+                <input type="text" class="blank-input" id="blank-input" placeholder="Your answer">
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success" id="submit-blank-btn">Submit Answer</button>
+                </div>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4><i class="fas fa-robot"></i> AI Explanation</h4>
+                <p>Newton's Second Law states that force is equal to mass times acceleration. This means the more mass an object has or the faster it's accelerating, the greater the force required.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quiz Modal -->
+    <div class="modal" id="quiz-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Quiz Challenge</h2>
+            
+            <div class="fill-blank-container">
+                <div class="fill-blank-question" id="quiz-question">
+                    What is the chemical symbol for gold?
+                </div>
+                
+                <div class="race-answers">
+                    <div class="race-answer" data-correct="false">Ag</div>
+                    <div class="race-answer" data-correct="true">Au</div>
+                    <div class="race-answer" data-correct="false">Fe</div>
+                    <div class="race-answer" data-correct="false">Pb</div>
+                </div>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4><i class="fas fa-robot"></i> Did you know?</h4>
+                <p>Gold is one of the least reactive chemical elements and is solid under standard conditions.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Race Modal -->
+    <div class="modal" id="race-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Race Challenge!</h2>
+            <p>First to answer correctly gets to move extra spaces!</p>
+            
+            <div class="race-container">
+                <div class="race-question">
+                    What is the capital of France?
+                </div>
+                
+                <div class="race-timer" id="race-timer">5</div>
+                
+                <div class="race-answers">
+                    <div class="race-answer" data-correct="false">London</div>
+                    <div class="race-answer" data-correct="true">Paris</div>
+                    <div class="race-answer" data-correct="false">Berlin</div>
+                    <div class="race-answer" data-correct="false">Madrid</div>
+                </div>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4><i class="fas fa-robot"></i> Did you know?</h4>
+                <p>Paris is often called the "City of Light" because it was a center of education and ideas during the Age of Enlightenment.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Flashcard Test Modal -->
+    <div class="modal" id="flashcard-test-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Flashcard Test</h2>
+            
+            <div class="fill-blank-container">
+                <div class="fill-blank-question" id="flashcard-test-question">
+                    What is the formula for calculating force?
+                </div>
+                
+                <div style="margin-top: 20px; display: none;" id="flashcard-test-answer">
+                    <h4>Answer:</h4>
+                    <p>Force = mass × acceleration (F = m × a)</p>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="show-answer-btn">Show Answer</button>
+                    <button class="btn btn-success" id="know-btn" style="display: none;">I Know This</button>
+                    <button class="btn btn-danger" id="dont-know-btn" style="display: none;">I Don't Know</button>
+                    <button class="btn btn-warning" id="next-flashcard-btn" style="display: none;">Next Card</button>
+                </div>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4><i class="fas fa-robot"></i> Progress</h4>
+                <p id="flashcard-progress">Card 1 of 5</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Winner Banner -->
+    <div class="winner-banner" id="winner-banner">
+        <div class="winner-content">
+            <h2 class="winner-title">Congratulations!</h2>
+            <div class="winner-message">
+                <p>You've won the game and earned 3 trophies!</p>
+                <p>Well done on mastering your GCSE revision.</p>
+            </div>
+            <button class="btn btn-success" id="play-again-btn">
+                <i class="fas fa-redo"></i> Play Again
+            </button>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification info" id="notification">
+        <i class="fas fa-info-circle"></i> <span id="notification-text">This is a notification</span>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            players: [
+                { id: 1, name: "Player 1", position: 0, avatar: 1, trophies: 5, skipAvailable: true, cosmetics: [] },
+                { id: 2, name: "Player 2", position: 0, avatar: 2, trophies: 4, skipAvailable: true, cosmetics: [] },
+                { id: 3, name: "Player 3", position: 0, avatar: 3, trophies: 3, skipAvailable: true, cosmetics: [] },
+                { id: 4, name: "Player 4", position: 0, avatar: 4, trophies: 2, skipAvailable: true, cosmetics: [] }
+            ],
+            currentPlayerIndex: 0,
+            gameActive: false,
+            timeLeft: 5 * 60, // 5 minutes in seconds
+            timerInterval: null,
+            gameMode: "single", // "single" or "multi"
+            canRoll: true,
+            difficulty: "easy",
+            subject: "math",
+            customFlashcards: [],
+            currentFlashcardIndex: 0,
+            questions: {
+                math: {
+                    easy: [
+                        { question: "The formula for calculating force is ________ = mass × acceleration.", answer: "force" },
+                        { question: "In a right triangle, the square of the ________ is equal to the sum of the squares of the other two sides.", answer: "hypotenuse" },
+                        { question: "The value of π is approximately ________.", answer: "3.14" }
+                    ],
+                    medium: [
+                        { question: "The quadratic formula is x = (-b ± √(b² - 4ac)) / ________.", answer: "2a" },
+                        { question: "In trigonometry, sine = opposite / ________.", answer: "hypotenuse" },
+                        { question: "The derivative of x² is ________.", answer: "2x" }
+                    ],
+                    hard: [
+                        { question: "Euler's identity is e^(iπ) + ________ = 0.", answer: "1" },
+                        { question: "The fundamental theorem of calculus relates differentiation and ________.", answer: "integration" },
+                        { question: "A function is ________ if f(-x) = f(x) for all x in its domain.", answer: "even" }
+                    ]
+                },
+                science: {
+                    easy: [
+                        { question: "The chemical symbol for water is ________.", answer: "H2O" },
+                        { question: "The closest planet to the sun is ________.", answer: "Mercury" },
+                        { question: "The process by which plants make food is called ________.", answer: "photosynthesis" }
+                    ],
+                    medium: [
+                        { question: "The atomic number represents the number of ________ in an atom.", answer: "protons" },
+                        { question: "Newton's first law is also known as the law of ________.", answer: "inertia" },
+                        { question: "The pH of a neutral solution is ________.", answer: "7" }
+                    ],
+                    hard: [
+                        { question: "The element with atomic number 79 is ________.", answer: "gold" },
+                        { question: "The SI unit of electric current is the ________.", answer: "ampere" },
+                        { question: "The theory that describes the behavior of particles at the atomic level is ________ mechanics.", answer: "quantum" }
+                    ]
+                },
+                english: {
+                    easy: [
+                        { question: "The past tense of 'run' is ________.", answer: "ran" },
+                        { question: "A describing word is called an ________.", answer: "adjective" },
+                        { question: "The opposite of 'brave' is ________.", answer: "cowardly" }
+                    ],
+                    medium: [
+                        { question: "Shakespeare's play about the Prince of Denmark is ________.", answer: "Hamlet" },
+                        { question: "A comparison using 'like' or 'as' is called a ________.", answer: "simile" },
+                        { question: "The main character in a story is called the ________.", answer: "protagonist" }
+                    ],
+                    hard: [
+                        { question: "The literary device where non-human things are given human qualities is ________.", answer: "personification" },
+                        { question: "The author of '1984' is George ________.", answer: "Orwell" },
+                        { question: "A fourteen-line poem with a specific rhyme scheme is called a ________.", answer: "sonnet" }
+                    ]
+                },
+                history: {
+                    easy: [
+                        { question: "World War II ended in ________.", answer: "1945" },
+                        { question: "The first President of the United States was George ________.", answer: "Washington" },
+                        { question: "The ancient civilization that built the pyramids was the ________.", answer: "Egyptians" }
+                    ],
+                    medium: [
+                        { question: "The Magna Carta was signed in the year ________.", answer: "1215" },
+                        { question: "The French Revolution began in ________.", answer: "1789" },
+                        { question: "The leader of the Soviet Union during World War II was Joseph ________.", answer: "Stalin" }
+                    ],
+                    hard: [
+                        { question: "The Treaty of ________ ended World War I.", answer: "Versailles" },
+                        { question: "The ancient Greek philosopher who taught Alexander the Great was ________.", answer: "Aristotle" },
+                        { question: "The Renaissance began in ________ in the 14th century.", answer: "Italy" }
+                    ]
+                }
+            }
+        };
+        
+        // DOM elements
+        const loginScreen = document.getElementById('login-screen');
+        const rollBtn = document.getElementById('roll-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        const fillblankModal = document.getElementById('fillblank-modal');
+        const quizModal = document.getElementById('quiz-modal');
+        const raceModal = document.getElementById('race-modal');
+        const flashcardTestModal = document.getElementById('flashcard-test-modal');
+        const winnerBanner = document.getElementById('winner-banner');
+        const notification = document.getElementById('notification');
+        const timeDisplay = document.getElementById('time-display');
+        const currentPlayerDisplay = document.getElementById('current-player');
+        const userAvatar = document.getElementById('user-avatar');
+        const usernameDisplay = document.getElementById('username-display');
+        const trophyCount = document.getElementById('trophy-count');
+        const gameBoard = document.querySelector('.game-board');
+        const fillBlankQuestion = document.getElementById('fill-blank-question');
+        const blankInput = document.getElementById('blank-input');
+        const submitBlankBtn = document.getElementById('submit-blank-btn');
+        const customFlashcardsContainer = document.getElementById('custom-flashcards');
+        const flashcardQuestionInput = document.getElementById('flashcard-question');
+        const flashcardAnswerInput = document.getElementById('flashcard-answer');
+        const addFlashcardBtn = document.getElementById('add-flashcard-btn');
+        const testFlashcardsBtn = document.getElementById('test-flashcards-btn');
+        const showAnswerBtn = document.getElementById('show-answer-btn');
+        const knowBtn = document.getElementById('know-btn');
+        const dontKnowBtn = document.getElementById('dont-know-btn');
+        const nextFlashcardBtn = document.getElementById('next-flashcard-btn');
+        const flashcardTestQuestion = document.getElementById('flashcard-test-question');
+        const flashcardTestAnswer = document.getElementById('flashcard-test-answer');
+        const flashcardProgress = document.getElementById('flashcard-progress');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const shopItems = document.querySelectorAll('.shop-item');
+        
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login functionality
+            document.getElementById('login-btn').addEventListener('click', function() {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const selectedAvatar = document.querySelector('.avatar-option.selected').getAttribute('data-avatar');
+                
+                if (username && password) {
+                    gameState.players[0].name = username;
+                    gameState.players[0].avatar = parseInt(selectedAvatar);
+                    
+                    // Update UI
+                    usernameDisplay.textContent = username;
+                    userAvatar.textContent = 'P' + selectedAvatar;
+                    userAvatar.style.backgroundColor = getAvatarColor(selectedAvatar);
+                    trophyCount.textContent = gameState.players[0].trophies;
+                    
+                    // Hide login screen
+                    loginScreen.style.display = 'none';
+                    
+                    // Start the game
+                    startGame();
+                    
+                    // Show welcome notification
+                    showNotification(`Welcome, ${username}! Let's start learning.`, 'success');
+                } else {
+                    showNotification('Please enter username and password', 'error');
+                }
+            });
+            
+            // Tab functionality
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Shop functionality
+            shopItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.classList.contains('disabled')) return;
+                    
+                    const itemId = this.getAttribute('data-item');
+                    const price = parseInt(this.getAttribute('data-price'));
+                    const currentPlayer = gameState.players[0];
+                    
+                    if (currentPlayer.trophies >= price) {
+                        currentPlayer.trophies -= price;
+                        currentPlayer.cosmetics.push(itemId);
+                        trophyCount.textContent = currentPlayer.trophies;
+                        
+                        // Apply cosmetic
+                        if (itemId === 'gold-border') {
+                            userAvatar.classList.add('cosmetic');
+                        }
+                        
+                        showNotification(`You purchased ${itemId.replace('-', ' ')}!`, 'success');
+                        updateShopItems();
+                    } else {
+                        showNotification(`You need ${price} trophies to buy this item!`, 'error');
+                    }
+                });
+            });
+            
+            // Add flashcard functionality
+            addFlashcardBtn.addEventListener('click', function() {
+                const question = flashcardQuestionInput.value.trim();
+                const answer = flashcardAnswerInput.value.trim();
+                
+                if (question && answer) {
+                    gameState.customFlashcards.push({ question, answer });
+                    renderCustomFlashcards();
+                    flashcardQuestionInput.value = '';
+                    flashcardAnswerInput.value = '';
+                    showNotification('Flashcard added successfully!', 'success');
+                } else {
+                    showNotification('Please enter both question and answer', 'error');
+                }
+            });
+            
+            // Test flashcards functionality
+            testFlashcardsBtn.addEventListener('click', function() {
+                if (gameState.customFlashcards.length === 0) {
+                    showNotification('Please add some flashcards first!', 'error');
+                    return;
+                }
+                
+                gameState.currentFlashcardIndex = 0;
+                showFlashcardTest();
+            });
+            
+            // Flashcard test functionality
+            showAnswerBtn.addEventListener('click', function() {
+                flashcardTestAnswer.style.display = 'block';
+                showAnswerBtn.style.display = 'none';
+                knowBtn.style.display = 'inline-block';
+                dontKnowBtn.style.display = 'inline-block';
+            });
+            
+            knowBtn.addEventListener('click', function() {
+                showNotification('Great job! You know this one!', 'success');
+                nextFlashcardBtn.style.display = 'inline-block';
+                knowBtn.style.display = 'none';
+                dontKnowBtn.style.display = 'none';
+            });
+            
+            dontKnowBtn.addEventListener('click', function() {
+                showNotification('Keep practicing! You\'ll get it next time.', 'info');
+                nextFlashcardBtn.style.display = 'inline-block';
+                knowBtn.style.display = 'none';
+                dontKnowBtn.style.display = 'none';
+            });
+            
+            nextFlashcardBtn.addEventListener('click', function() {
+                gameState.currentFlashcardIndex++;
+                if (gameState.currentFlashcardIndex >= gameState.customFlashcards.length) {
+                    flashcardTestModal.style.display = 'none';
+                    showNotification('You\'ve completed all your flashcards!', 'success');
+                } else {
+                    showFlashcardTest();
+                }
+            });
+            
+            // Game mode selection
+            document.querySelectorAll('.game-mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.game-mode-btn').forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    gameState.gameMode = this.getAttribute('data-mode');
+                    
+                    if (gameState.gameMode === 'single') {
+                        showNotification('Single player mode selected', 'info');
+                    } else {
+                        showNotification('Multiplayer mode selected', 'info');
+                    }
+                });
+            });
+            
+            // Difficulty selection
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-btn').forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    gameState.difficulty = this.getAttribute('data-difficulty');
+                    showNotification(`${gameState.difficulty.charAt(0).toUpperCase() + gameState.difficulty.slice(1)} difficulty selected`, 'info');
+                });
+            });
+            
+            // Subject selection
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.subject-btn').forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    gameState.subject = this.getAttribute('data-subject');
+                    showNotification(`${gameState.subject.charAt(0).toUpperCase() + gameState.subject.slice(1)} subject selected`, 'info');
+                });
+            });
+            
+            // Avatar selection
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.avatar-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Fill in the blank functionality
+            submitBlankBtn.addEventListener('click', function() {
+                checkBlankAnswer();
+            });
+            
+            blankInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkBlankAnswer();
+                }
+            });
+            
+            // Quiz functionality
+            document.querySelectorAll('#quiz-modal .race-answer').forEach(answer => {
+                answer.addEventListener('click', function() {
+                    if (this.getAttribute('data-correct') === 'true') {
+                        showNotification('Correct answer!', 'success');
+                    } else {
+                        showNotification('Incorrect. The right answer is Au (Gold)', 'error');
+                    }
+                    quizModal.style.display = 'none';
+                    enableRoll();
+                    nextTurn();
+                });
+            });
+            
+            // Race functionality
+            document.querySelectorAll('#race-modal .race-answer').forEach(answer => {
+                answer.addEventListener('click', function() {
+                    if (this.getAttribute('data-correct') === 'true') {
+                        showNotification('Correct! You win the race!', 'success');
+                        // Move current player extra spaces
+                        movePlayer(gameState.currentPlayerIndex, 3);
+                    } else {
+                        showNotification('Wrong answer! Other players get a chance.', 'error');
+                    }
+                    raceModal.style.display = 'none';
+                    enableRoll();
+                    nextTurn();
+                });
+            });
+            
+            // Roll button
+            rollBtn.addEventListener('click', function() {
+                if (!gameState.gameActive || !gameState.canRoll) return;
+                
+                disableRoll();
+                const diceRoll = Math.floor(Math.random() * 6) + 1;
+                showNotification(`You rolled a ${diceRoll}!`, 'info');
+                
+                movePlayer(gameState.currentPlayerIndex, diceRoll);
+            });
+            
+            // Skip button
+            skipBtn.addEventListener('click', function() {
+                const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+                
+                if (currentPlayer.skipAvailable) {
+                    currentPlayer.skipAvailable = false;
+                    skipBtn.textContent = 'Skip Turn (0 left)';
+                    skipBtn.disabled = true;
+                    showNotification('You skipped your turn', 'info');
+                    nextTurn();
+                }
+            });
+            
+            // Play again button
+            document.getElementById('play-again-btn').addEventListener('click', function() {
+                winnerBanner.style.display = 'none';
+                resetGame();
+                startGame();
+            });
+        });
+        
+        // Game functions
+        function startGame() {
+            gameState.gameActive = true;
+            gameState.currentPlayerIndex = 0;
+            updateCurrentPlayerDisplay();
+            
+            // Create player tokens
+            createPlayerTokens();
+            
+            // Position players at start
+            positionPlayersAtStart();
+            
+            // Start timer
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+            
+            // Enable roll button
+            enableRoll();
+            
+            // Update shop items
+            updateShopItems();
+        }
+        
+        function updateShopItems() {
+            const currentPlayer = gameState.players[0];
+            
+            shopItems.forEach(item => {
+                const price = parseInt(item.getAttribute('data-price'));
+                const itemId = item.getAttribute('data-item');
+                
+                if (currentPlayer.trophies < price) {
+                    item.classList.add('disabled');
+                } else {
+                    item.classList.remove('disabled');
+                }
+                
+                if (currentPlayer.cosmetics.includes(itemId)) {
+                    item.classList.add('disabled');
+                    item.innerHTML += '<div>Owned</div>';
+                }
+            });
+        }
+        
+        function renderCustomFlashcards() {
+            customFlashcardsContainer.innerHTML = '';
+            
+            gameState.customFlashcards.forEach((flashcard, index) => {
+                const flashcardElement = document.createElement('div');
+                flashcardElement.className = 'flashcard-item';
+                flashcardElement.innerHTML = `
+                    <div class="flashcard-question">${flashcard.question}</div>
+                    <div class="flashcard-answer">${flashcard.answer}</div>
+                    <button class="btn btn-danger btn-sm" data-index="${index}">Delete</button>
+                `;
+                
+                customFlashcardsContainer.appendChild(flashcardElement);
+                
+                // Add delete functionality
+                flashcardElement.querySelector('button').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const deleteIndex = parseInt(this.getAttribute('data-index'));
+                    gameState.customFlashcards.splice(deleteIndex, 1);
+                    renderCustomFlashcards();
+                    showNotification('Flashcard deleted', 'info');
+                });
+            });
+        }
+        
+        function showFlashcardTest() {
+            const flashcard = gameState.customFlashcards[gameState.currentFlashcardIndex];
+            flashcardTestQuestion.textContent = flashcard.question;
+            flashcardTestAnswer.querySelector('p').textContent = flashcard.answer;
+            flashcardTestAnswer.style.display = 'none';
+            flashcardProgress.textContent = `Card ${gameState.currentFlashcardIndex + 1} of ${gameState.customFlashcards.length}`;
+            
+            showAnswerBtn.style.display = 'inline-block';
+            knowBtn.style.display = 'none';
+            dontKnowBtn.style.display = 'none';
+            nextFlashcardBtn.style.display = 'none';
+            
+            flashcardTestModal.style.display = 'flex';
+        }
+        
+        function createPlayerTokens() {
+            // Clear any existing tokens
+            document.querySelectorAll('.player').forEach(player => player.remove());
+            
+            // Create tokens based on game mode
+            const numPlayers = gameState.gameMode === 'single' ? 1 : 4;
+            
+            for (let i = 0; i < numPlayers; i++) {
+                const player = document.createElement('div');
+                player.className = `player player-${i+1}`;
+                player.textContent = i+1;
+                gameBoard.appendChild(player);
+            }
+            
+            // Update skip button for multiplayer
+            if (gameState.gameMode === 'multi') {
+                skipBtn.style.display = 'block';
+            } else {
+                skipBtn.style.display = 'none';
+            }
+        }
+        
+        function positionPlayersAtStart() {
+            const startCell = document.querySelector('.cell.start');
+            const rect = startCell.getBoundingClientRect();
+            const boardRect = gameBoard.getBoundingClientRect();
+            
+            const players = document.querySelectorAll('.player');
+            players.forEach((player, index) => {
+                // Calculate offset for each player so they don't overlap
+                const offsetX = (index % 2) * 20 - 10;
+                const offsetY = Math.floor(index / 2) * 20 - 10;
+                
+                player.style.left = (rect.left - boardRect.left + rect.width / 2 + offsetX) + 'px';
+                player.style.top = (rect.top - boardRect.top + rect.height / 2 + offsetY) + 'px';
+            });
+        }
+        
+        function updateTimer() {
+            if (gameState.timeLeft <= 0) {
+                clearInterval(gameState.timerInterval);
+                endGame(false);
+                return;
+            }
+            
+            gameState.timeLeft--;
+            
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function movePlayer(playerIndex, steps) {
+            const player = gameState.players[playerIndex];
+            player.position += steps;
+            
+            // Check if player won
+            if (player.position >= 24) {
+                player.position = 24;
+                endGame(true);
+                return;
+            }
+            
+            updatePlayerPositions();
+            
+            // Check cell type and trigger appropriate action
+            const cells = document.querySelectorAll('.cell');
+            const targetCell = cells[player.position];
+            
+            if (targetCell.classList.contains('fill-blank')) {
+                setTimeout(function() {
+                    showFillBlankQuestion();
+                    fillblankModal.style.display = 'flex';
+                }, 1000);
+            } else if (targetCell.classList.contains('quiz')) {
+                setTimeout(function() {
+                    quizModal.style.display = 'flex';
+                }, 1000);
+            } else if (targetCell.classList.contains('race')) {
+                setTimeout(function() {
+                    raceModal.style.display = 'flex';
+                    startRaceTimer();
+                }, 1000);
+            } else {
+                // If no special action, move to next turn after a delay
+                setTimeout(function() {
+                    enableRoll();
+                    nextTurn();
+                }, 1000);
+            }
+        }
+        
+        function showFillBlankQuestion() {
+            const questions = gameState.questions[gameState.subject][gameState.difficulty];
+            const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+            
+            fillBlankQuestion.textContent = randomQuestion.question;
+            blankInput.value = '';
+            blankInput.setAttribute('data-answer', randomQuestion.answer.toLowerCase());
+        }
+        
+        function checkBlankAnswer() {
+            const userAnswer = blankInput.value.trim().toLowerCase();
+            const correctAnswer = blankInput.getAttribute('data-answer');
+            
+            if (userAnswer === correctAnswer) {
+                showNotification('Correct answer! +1 to your streak', 'success');
+            } else {
+                showNotification(`Incorrect. The right answer is ${correctAnswer}`, 'error');
+            }
+            
+            fillblankModal.style.display = 'none';
+            enableRoll();
+            nextTurn();
+        }
+        
+        function updatePlayerPositions() {
+            const cells = document.querySelectorAll('.cell');
+            const players = document.querySelectorAll('.player');
+            
+            players.forEach((playerEl, index) => {
+                const player = gameState.players[index];
+                const cell = cells[player.position];
+                const rect = cell.getBoundingClientRect();
+                const boardRect = gameBoard.getBoundingClientRect();
+                
+                // Calculate offset for each player so they don't overlap
+                const offsetX = (index % 2) * 20 - 10;
+                const offsetY = Math.floor(index / 2) * 20 - 10;
+                
+                playerEl.style.left = (rect.left - boardRect.left + rect.width / 2 + offsetX) + 'px';
+                playerEl.style.top = (rect.top - boardRect.top + rect.height / 2 + offsetY) + 'px';
+            });
+        }
+        
+        function nextTurn() {
+            if (gameState.gameMode === 'single') {
+                // In single player mode, just enable roll for next turn
+                enableRoll();
+                return;
+            }
+            
+            // In multiplayer mode, move to next player
+            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % 
+                (gameState.gameMode === 'multi' ? 4 : 1);
+            updateCurrentPlayerDisplay();
+            enableRoll();
+        }
+        
+        function updateCurrentPlayerDisplay() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            currentPlayerDisplay.textContent = currentPlayer.name;
+        }
+        
+        function endGame(isWin) {
+            gameState.gameActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            if (isWin) {
+                const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+                
+                // Award trophies
+                currentPlayer.trophies += 3;
+                trophyCount.textContent = currentPlayer.trophies;
+                
+                // Play victory sound
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBStztvLNjVMcBio/dI+cinRRLAAaK1F2l6ivm4VtVSwACRc8XoKQp7Cfj3VZLAAACSk/bIeTp7Cfj极空间');
+                audio.play();
+                
+                // Show winner banner
+                winnerBanner.style.display = 'flex';
+            } else {
+                // Player loses trophies on timeout
+                const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+                currentPlayer.trophies = Math.max(0, currentPlayer.trophies - 2);
+                trophyCount.textContent = currentPlayer.trophies;
+                
+                showNotification('Time\'s up! You lost 2 trophies.', 'error');
+            }
+            
+            // Disable roll button
+            disableRoll();
+            
+            // Update shop items
+            updateShopItems();
+        }
+        
+        function resetGame() {
+            gameState.players.forEach(player => {
+                player.position = 0;
+                player.skipAvailable = true;
+            });
+            gameState.timeLeft = 5 * 60;
+            timeDisplay.textContent = '05:00';
+            skipBtn.textContent = 'Skip Turn (1 left)';
+            skipBtn.disabled = false;
+            positionPlayersAtStart();
+        }
+        
+        function startRaceTimer() {
+            let timeLeft = 5;
+            const raceTimer = document.getElementById('race-timer');
+            raceTimer.textContent = timeLeft;
+            
+            const timer = setInterval(function() {
+                timeLeft--;
+                raceTimer.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    raceModal.style.display = 'none';
+                    showNotification('Time\'s up! No one answered correctly.', 'error');
+                    enableRoll();
+                    nextTurn();
+                }
+            }, 1000);
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.classList.add('show');
+            
+            setTimeout(function() {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        function getAvatarColor(avatarId) {
+            switch(avatarId) {
+                case '1': return '#e74c3c';
+                case '2': return '#3498db';
+                case '3': return '#2ecc71';
+                case '4': return '#f39c12';
+                default: return '#3498db';
+            }
+        }
+        
+        function enableRoll() {
+            gameState.canRoll = true;
+            rollBtn.disabled = false;
+        }
+        
+        function disableRoll() {
+            gameState.canRoll = false;
+            rollBtn.disabled = true;
+        }
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === fillblankModal) {
+                fillblankModal.style.display = 'none';
+                enableRoll();
+                nextTurn();
+            }
+            if (event.target === quizModal) {
+                quizModal.style.display = 'none';
+                enableRoll();
+                nextTurn();
+            }
+            if (event.target === raceModal) {
+                raceModal.style.display = 'none';
+                enableRoll();
+                nextTurn();
+            }
+            if (event.target === flashcardTestModal) {
+                flashcardTestModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
